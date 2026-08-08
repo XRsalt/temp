@@ -1,0 +1,37 @@
+#!/bin/bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$PROJECT_DIR"
+
+PORT=5000
+
+usage() {
+  echo "Usage: $0 -p <port>"
+}
+
+while getopts "p:h" opt; do
+  case "$opt" in
+    p)
+      PORT="$OPTARG"
+      ;;
+    h)
+      usage
+      exit 0
+      ;;
+    \?)
+      echo "Invalid option: -$OPTARG"
+      usage
+      exit 1
+      ;;
+  esac
+done
+
+export PORT
+
+if [ -f ".venv/.uv_ready" ] || [ -n "${PIP_TARGET:-}" ]; then
+  exec python -m app.main
+else
+  exec uv run python -m app.main
+fi
